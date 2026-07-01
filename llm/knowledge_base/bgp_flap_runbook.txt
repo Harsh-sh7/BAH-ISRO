@@ -1,0 +1,27 @@
+RUNBOOK: BGP Session Flapping and Instability
+
+Symptom: BGP peer transitioning between Established and Idle/Active states.
+         Syslog showing "%BGP-5-ADJCHANGE: neighbor X.X.X.X Down" messages.
+         Route count fluctuating. Hold-timer dropping below 20 seconds.
+
+Precursors to watch BEFORE full flap:
+- hold_time_s dropping below 18 (from default 90): indicates keepalive loss
+- updates_received spiking >50% above baseline: route churn upstream
+- State transitions >3 per minute: imminent session drop
+
+Immediate Actions:
+1. Check physical connectivity of affected interface:
+   show interface eth1 | include "line protocol"
+2. Check BGP neighbor detail:
+   show bgp neighbor X.X.X.X | include "BGP state|Hold time|Keepalives"
+3. If hold-timer stress confirmed, increase keepalive frequency temporarily:
+   router bgp 65000
+    neighbor X.X.X.X timers 10 30   (10s keepalive, 30s hold)
+4. Enable route dampening to prevent cascade:
+   router bgp 65000
+    bgp dampening 15 750 2000 60
+5. Check for MPLS LDP adjacency on same link — LDP flap can cause BGP stress:
+   show mpls ldp neighbor | include "State"
+
+Do NOT clear BGP sessions unless instructed — this extends convergence time.
+Expected outcome: Keepalive frequency increase stabilises session within 2-3 minutes.

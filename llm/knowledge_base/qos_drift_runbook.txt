@@ -1,0 +1,13 @@
+RUNBOOK: QoS Policy Drift
+
+Symptom: High latency on VOICE class while utilization is low; DSCP EF misclassification.
+
+Section: QoS Drift Check
+1. Verify QoS classes and queuing: "show policy-map interface eth3"
+2. Check if EF markings are mapped to correct queues: match u32 configuration inside hub-pe.
+3. Apply correct policy-map to interface:
+   config terminal
+   interface eth3
+   service-policy output MPLS-QOS
+   end
+4. Clear counters and verify packets are hit: "show policy-map interface"

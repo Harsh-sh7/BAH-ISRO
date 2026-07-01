@@ -1,0 +1,25 @@
+IP ADDRESS TO DEVICE MAPPING
+
+Loopback Addresses (Router IDs):
+10.0.0.1 → branch1-ce (Branch-1 Customer Edge, AS 65001)
+10.0.0.2 → branch2-ce (Branch-2 Customer Edge, AS 65002)
+10.0.0.3 → hub-pe (Hub Provider Edge, AS 65000)
+10.0.0.4 → core-p (Core Provider Router, AS 65000)
+10.0.0.5 → dc-pe (Datacenter Provider Edge, AS 65000)
+
+Management Addresses (SSH / SNMP access):
+172.20.0.2 → branch1-ce
+172.20.0.3 → branch2-ce
+172.20.0.4 → hub-pe
+172.20.0.5 → core-p
+172.20.0.6 → dc-pe
+
+Link Subnets:
+10.1.1.0/30 → branch1-ce eth1 (10.1.1.2) ↔ hub-pe eth1 (10.1.1.1)
+10.1.2.0/30 → branch2-ce eth1 (10.1.2.2) ↔ hub-pe eth2 (10.1.2.1)
+10.1.3.0/30 → hub-pe eth3 (10.1.3.1) ↔ core-p eth1 (10.1.3.2)
+10.1.4.0/30 → core-p eth2 (10.1.4.1) ↔ dc-pe eth1 (10.1.4.2)
+
+VRF to Service Mapping:
+VOICE (RD 65000:10) → VoIP and video conferencing traffic, DSCP EF (0xB8), SLA: latency <50ms, loss <0.1%
+DATA (RD 65000:20) → Business data applications, DSCP AF11 (0x28), SLA: latency <200ms

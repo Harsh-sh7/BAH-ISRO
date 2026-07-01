@@ -1,0 +1,29 @@
+PAST INCIDENT LOG
+
+INCIDENT-001 | 2024-11-14 09:32 UTC
+Symptom: Branch-1 users reported VoIP call drops starting 09:15. NOC detected 45-minute congestion buildup.
+Root Cause: Large firmware download from DC by branch IT team saturated hub-pe eth1 (Branch-1 link).
+Detection: Prophet forecast at 08:22 predicted breach at 09:10 (48-min lead time).
+Resolution: Applied traffic shaping on hub-pe eth1, deferred firmware download to 20:00.
+Duration: 28 minutes until SLA restored.
+
+INCIDENT-002 | 2024-12-03 14:17 UTC
+Symptom: BGP route flapping between hub-pe and branch2-ce. branch2 lost DC connectivity for 4 min.
+Root Cause: core-p interface eth1 experiencing intermittent packet loss (2%) causing LDP adjacency stress → BGP hold-timer drops.
+Detection: BGP-FSM rule engine detected HOLD_STRESS 6 minutes before session dropped.
+Resolution: Identified lossy cable on core-p eth1 (discards_in=847 in 5 min). Rerouted via alternate path.
+Duration: 4 minutes. Prevented future occurrence: added cable replacement to maintenance window.
+
+INCIDENT-003 | 2025-01-22 03:45 UTC
+Symptom: All branches lost DC connectivity simultaneously for 12 minutes.
+Root Cause: Software bug in core-p caused LDP restart at 03:44. All MPLS tunnels dropped simultaneously.
+Detection: GNN blast radius showed all 4 nodes at critical risk within 30 seconds of core-p anomaly.
+Resolution: core-p LDP auto-restarted. BGP reconverged within 8 minutes.
+Lesson: Added core-p LDP graceful restart to prevent future impact.
+
+INCIDENT-004 | 2025-02-10 11:30 UTC
+Symptom: VoIP quality degraded on both branches, data traffic unaffected.
+Root Cause: QoS policy misconfiguration — DSCP EF reclassified to best-effort after config push.
+Detection: Isolation Forest detected latency anomaly only on VOICE VRF while DATA remained normal (unusual pattern).
+Resolution: Rolled back policy configuration. VoIP SLA restored within 90 seconds.
+Lesson: Added QoS config validation check to change management process.

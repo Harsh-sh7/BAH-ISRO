@@ -1,0 +1,73 @@
+name: noc-mpls
+
+mgmt:
+  network: mgmt
+  ipv4-subnet: 172.20.0.0/24
+
+topology:
+  nodes:
+    branch1-ce:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.20.0.2
+      binds:
+        - configs/branch1-ce/frr.conf:/etc/frr/frr.conf
+        - configs/branch1-ce/daemons:/etc/frr/daemons
+        - configs/branch1-ce/snmpd.conf:/etc/snmp/snmpd.conf
+        - configs/branch1-ce/startup.sh:/startup.sh
+      exec:
+        - bash /startup.sh
+
+    branch2-ce:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.20.0.3
+      binds:
+        - configs/branch2-ce/frr.conf:/etc/frr/frr.conf
+        - configs/branch2-ce/daemons:/etc/frr/daemons
+        - configs/branch2-ce/snmpd.conf:/etc/snmp/snmpd.conf
+        - configs/branch2-ce/startup.sh:/startup.sh
+      exec:
+        - bash /startup.sh
+
+    hub-pe:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.20.0.4
+      binds:
+        - configs/hub-pe/frr.conf:/etc/frr/frr.conf
+        - configs/hub-pe/daemons:/etc/frr/daemons
+        - configs/hub-pe/snmpd.conf:/etc/snmp/snmpd.conf
+        - configs/hub-pe/startup.sh:/startup.sh
+      exec:
+        - bash /startup.sh
+
+    core-p:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.20.0.5
+      binds:
+        - configs/core-p/frr.conf:/etc/frr/frr.conf
+        - configs/core-p/daemons:/etc/frr/daemons
+        - configs/core-p/snmpd.conf:/etc/snmp/snmpd.conf
+        - configs/core-p/startup.sh:/startup.sh
+      exec:
+        - bash /startup.sh
+
+    dc-pe:
+      kind: linux
+      image: frrouting/frr:latest
+      mgmt-ipv4: 172.20.0.6
+      binds:
+        - configs/dc-pe/frr.conf:/etc/frr/frr.conf
+        - configs/dc-pe/daemons:/etc/frr/daemons
+        - configs/dc-pe/snmpd.conf:/etc/snmp/snmpd.conf
+        - configs/dc-pe/startup.sh:/startup.sh
+      exec:
+        - bash /startup.sh
+
+  links:
+    - endpoints: ["branch1-ce:eth1", "hub-pe:eth1"]
+    - endpoints: ["branch2-ce:eth1", "hub-pe:eth2"]
+    - endpoints: ["hub-pe:eth3",    "core-p:eth1"]
+    - endpoints: ["core-p:eth2",    "dc-pe:eth1"]

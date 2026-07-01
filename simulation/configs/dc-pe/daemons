@@ -1,0 +1,5 @@
+bgpd=yes
+ospfd=yes
+ldpd=yes
+zebra=yes
+snmpd=yes

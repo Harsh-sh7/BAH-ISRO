@@ -1,0 +1,32 @@
+RUNBOOK: Interface Congestion and Saturation
+
+Symptom: Interface utilisation >80% sustained for >5 minutes. Discards_out counter increasing.
+         QoS queue drops visible in syslog. Branch users reporting slow application response.
+
+Section: Hub-Spoke Saturation
+When hub-pe aggregation interfaces (eth1, eth2) or core uplink (eth3) approach saturation:
+1. Identify top talkers: run "show ip cache flow" or check NetFlow records in NOC dashboard
+2. Apply traffic shaping immediately:
+   config terminal
+   interface eth3
+   traffic-shape rate 800000000  (shape to 800 Mbps to create headroom)
+   end
+3. Protect VOICE VRF: ensure QoS policy gives VOICE class minimum 20% guaranteed bandwidth
+   policy-map MPLS-QOS
+    class VOICE
+     bandwidth percent 25
+     queue-limit 64 packets
+4. If congestion persists >15 min: open capacity upgrade ticket for ISP
+5. Pre-stage failover: verify alternate path via BGP is available in routing table
+   show ip bgp | grep ">"
+
+Expected outcome: VOICE SLA preserved within 2 minutes, DATA class rate-limited.
+
+Section: Branch Uplink Congestion
+If branch uplink (1 Gbps) is saturated:
+1. Check for backup transfers or rogue devices: review NetFlow top-N in dashboard
+2. Rate-limit DATA class on branch CE:
+   policy-map BRANCH-LIMIT
+    class DATA
+     police rate 500000000 bps
+3. Coordinate with branch IT to defer large backups to off-hours

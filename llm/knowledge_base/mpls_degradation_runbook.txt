@@ -1,0 +1,10 @@
+RUNBOOK: MPLS Underlay Packet Loss and Tunnel Degradation
+
+Symptom: Intermittent packet loss, tunnel jitter rising, LDP adjacency flapping. Branch office experience slow connectivity.
+
+Section: Underlay Loss
+If packet loss on a core link (e.g. core-p → dc-pe) exceeds 1%:
+1. Identify the degraded physical interface: run "show interface eth2" on core-p and check for discards/errors.
+2. Route traffic via alternate paths (e.g., path_reroute) to prevent BGP hold-timer stress.
+3. Open a carrier ticket for physical fiber line quality check.
+4. If loss climbs above 5%, shutdown interface manually to force immediate failover.

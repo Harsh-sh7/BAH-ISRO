@@ -1,0 +1,9 @@
+RUNBOOK: Tunnel Failure
+
+Symptom: Tunnel down (tunnel_status = 0), IPsec security associations not establishing.
+
+Section: Tunnel Down
+1. Check IPsec status: "show crypto ipsec sa"
+2. Check physical uplink connectivity: ping peer address from loopback interface.
+3. Reset IPsec connection: "clear crypto sa" to force renegotiation.
+4. Verify underlay routing path: "traceroute" to confirm traffic is not blackholing.
